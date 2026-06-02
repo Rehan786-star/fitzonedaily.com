@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriVantage — One Platform. Every Health Goal.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --bg-elevated: #12121a;
+            --bg-card: #16161f;
+            --bg-glass: rgba(22,22,31,0.6);
+            --text: #f0f0f5;
+            --text-secondary: #8b8b9a;
+            --text-tertiary: #5a5a6a;
+            --accent: #a855f7;
+            --accent-light: #c084fc;
+            --accent-dark: #7c3aed;
+            --accent-glow: rgba(168,85,247,0.4);
+            --cyan: #06b6d4;
+            --cyan-glow: rgba(6,182,212,0.3);
+            --pink: #ec4899;
+            --pink-glow: rgba(236,72,153,0.3);
+            --green: #10b981;
+            --orange: #f59e0b;
+            --border: rgba(255,255,255,0.06);
+            --border-light: rgba(255,255,255,0.04);
+            --radius: 20px;
+            --radius-lg: 28px;
+            --radius-xl: 36px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -0.03em; }
+
+        /* ===== ANIMATED BG ===== */
+        .ambient {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background: var(--bg);
+        }
+        .ambient::before, .ambient::after {
+            content: ''; position: absolute; border-radius: 50%;
+            filter: blur(120px); opacity: 0.5; animation: drift 20s ease-in-out infinite;
+        }
+        .ambient::before {
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            top: -200px; right: -100px;
+        }
+        .ambient::after {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, var(--cyan-glow) 0%, transparent 70%);
+            bottom: -150px; left: -100px; animation-delay: -10s;
+        }
+        @keyframes drift {
+            0%,100% { transform: translate(0,0) scale(1); }
+            33% { transform: translate(40px,-40px) scale(1.1); }
+            66% { transform: translate(-20px,20px) scale(0.95); }
+        }
+
+        /* ===== NAVBAR ===== */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: rgba(10,10,15,0.7); backdrop-filter: blur(24px) saturate(150%);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-inner {
+            max-width: 1280px; margin: 0 auto; padding: 16px 32px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo {
+            display: flex; align-items: center; gap: 12px;
+            font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem;
+            font-weight: 700; color: var(--text); text-decoration: none;
+        }
+        .logo-icon {
+            width: 38px; height: 38px; border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--cyan) 100%);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.9rem; position: relative; overflow: hidden;
+        }
+        .logo-icon::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.3) 100%);
+        }
+        .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+        .nav-links a {
+            color: var(--text-secondary); text-decoration: none; font-size: 0.85rem;
+            font-weight: 500; transition: all 0.3s; position: relative;
+        }
+        .nav-links a:hover { color: var(--text); }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -6px; left: 0; width: 0; height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--cyan));
+            transition: width 0.3s; border-radius: 2px;
+        }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-cta {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            color: white; padding: 10px 24px; border-radius: 12px;
+            text-decoration: none; font-size: 0.85rem; font-weight: 600;
+            transition: all 0.3s; border: none; cursor: pointer;
+            position: relative; overflow: hidden;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+        .nav-cta:hover {
+            transform: translateY(-2px); box-shadow: 0 8px 30px var(--accent-glow);
+        }
+        .nav-cta::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.2) 100%);
+        }
+        .mobile-btn { display: none; background: none; border: none; font-size: 1.3rem; color: var(--text); cursor: pointer; }
+
+        /* ===== HERO ===== */
+        .hero {
+            padding: 160px 32px 100px; max-width: 1280px; margin: 0 auto;
+            text-align: center; position: relative; z-index: 1;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: var(--bg-glass); border: 1px solid var(--border);
+            backdrop-filter: blur(12px); padding: 8px 20px; border-radius: 100px;
+            font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+        .hero-badge .dot {
+            width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+            box-shadow: 0 0 12px var(--green); animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 12px var(--green)} 50%{opacity:0.6;box-shadow:0 0 4px var(--green)} }
+        .hero h1 {
+            font-size: 4.5rem; line-height: 1.05; margin-bottom: 24px;
+            background: linear-gradient(135deg, var(--text) 0%, var(--accent-light) 50%, var(--cyan) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero > p {
+            font-size: 1.2rem; color: var(--text-secondary); max-width: 580px;
+            margin: 0 auto 40px; line-height: 1.7;
+        }
+        .hero-btns {
+            display: flex; gap: 16px; justify-content: center; margin-bottom: 64px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            color: white; padding: 16px 32px; border-radius: 14px;
+            text-decoration: none; font-weight: 600; font-size: 1rem;
+            transition: all 0.3s; border: none; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 10px;
+            box-shadow: 0 4px 24px var(--accent-glow); position: relative; overflow: hidden;
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 40px var(--accent-glow); }
+        .btn-primary::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.2) 100%);
+        }
+        .btn-secondary {
+            background: var(--bg-glass); color: var(--text); padding: 16px 32px;
+            border-radius: 14px; text-decoration: none; font-weight: 600;
+            font-size: 1rem; transition: all 0.3s;
+            border: 1px solid var(--border); backdrop-filter: blur(12px);
+            display: inline-flex; align-items: center; gap: 10px;
+        }
+        .btn-secondary:hover { border-color: var(--accent); background: rgba(168,85,247,0.1); transform: translateY(-3px); }
+
+        /* ===== FLOATING DASHBOARD ===== */
+        .hero-float {
+            position: relative; height: 560px; max-width: 1000px; margin: 0 auto;
+            perspective: 1200px;
+        }
+        .float-card {
+            position: absolute; background: var(--bg-card);
+            border: 1px solid var(--border); border-radius: var(--radius-lg);
+            backdrop-filter: blur(20px); overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+        .float-card:hover { transform: scale(1.04) translateY(-8px) !important; z-index: 20; }
+        .fc-main {
+            width: 560px; left: 50%; top: 50%; transform: translate(-50%, -50%) rotateX(2deg);
+            z-index: 5; padding: 0;
+        }
+        .fc-header {
+            display: flex; align-items: center; gap: 8px; padding: 16px 20px;
+            border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02);
+        }
+        .fc-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .fc-dot.r { background: #ff5f57; } .fc-dot.y { background: #ffbd2e; } .fc-dot.g { background: #28ca42; }
+        .fc-body { padding: 24px; }
+        .fc-row { display: flex; gap: 12px; margin-bottom: 16px; }
+        .fc-metric {
+            flex: 1; background: var(--bg-elevated); border-radius: 14px; padding: 16px;
+            border: 1px solid var(--border-light); transition: all 0.3s;
+        }
+        .fc-metric:hover { border-color: var(--accent); box-shadow: 0 0 20px rgba(168,85,247,0.1); }
+        .fc-metric .label { font-size: 0.65rem; color: var(--text-tertiary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+        .fc-metric .val { font-size: 1.4rem; font-weight: 800; color: var(--text); }
+        .fc-metric .change { font-size: 0.75rem; color: var(--green); font-weight: 600; margin-top: 4px; }
+        .fc-chart {
+            height: 100px; border-radius: 14px; position: relative; overflow: hidden;
+            background: linear-gradient(180deg, rgba(168,85,247,0.15) 0%, transparent 100%);
+        }
+        .fc-chart::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 70%;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--cyan) 50%, var(--accent) 100%);
+            opacity: 0.25; border-radius: 14px 14px 0 0;
+            clip-path: polygon(0 60%, 15% 40%, 30% 55%, 45% 25%, 60% 45%, 75% 20%, 90% 35%, 100% 15%, 100% 100%, 0 100%);
+        }
+        .fc-left { width: 240px; left: -30px; top: 40px; transform: rotateY(-3deg); }
+        .fc-right { width: 220px; right: -30px; top: 60px; transform: rotateY(3deg); }
+        .fc-bottom { width: 300px; left: 50%; bottom: -30px; transform: translateX(-50%); }
+        .fc-small { padding: 20px; }
+        .fc-small h4 { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 14px; font-weight: 600; }
+        .fc-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+        .fc-item:last-child { border: none; }
+        .fc-avatar { width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--cyan)); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; color: white; }
+        .fc-item div div:first-child { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+        .fc-item div div:last-child { font-size: 0.72rem; color: var(--text-tertiary); }
+        .fc-tag { display: inline-block; padding: 4px 12px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; }
+        .tag-green { background: rgba(16,185,129,0.15); color: var(--green); }
+        .tag-blue { background: rgba(6,182,212,0.15); color: var(--cyan); }
+        .tag-purple { background: rgba(168,85,247,0.15); color: var(--accent-light); }
+
+        /* ===== TRUST ===== */
+        .trust {
+            padding: 48px 32px; text-align: center; position: relative; z-index: 1;
+            border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+        }
+        .trust p { font-size: 0.75rem; color: var(--text-tertiary); font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 24px; }
+        .trust-logos { display: flex; justify-content: center; gap: 56px; align-items: center; flex-wrap: wrap; }
+        .trust-logos span { font-size: 1rem; font-weight: 700; color: var(--text-tertiary); opacity: 0.4; transition: all 0.3s; }
+        .trust-logos span:hover { opacity: 0.8; color: var(--text-secondary); }
+
+        /* ===== SECTIONS ===== */
+        section { padding: 120px 32px; position: relative; z-index: 1; }
+        .section-inner { max-width: 1280px; margin: 0 auto; }
+        .section-header { text-align: center; max-width: 640px; margin: 0 auto 72px; }
+        .section-label {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: linear-gradient(135deg, rgba(168,85,247,0.15) 0%, rgba(6,182,212,0.15) 100%);
+            color: var(--accent-light); padding: 8px 18px; border-radius: 100px;
+            font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+            margin-bottom: 20px; border: 1px solid rgba(168,85,247,0.2);
+        }
+        .section-header h2 { font-size: 3rem; margin-bottom: 16px; line-height: 1.1; }
+        .section-header p { font-size: 1.1rem; color: var(--text-secondary); line-height: 1.7; }
+
+        /* ===== FEATURES ===== */
+        .features { background: var(--bg-elevated); position: relative; }
+        .features::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), var(--cyan), transparent);
+            opacity: 0.3;
+        }
+        .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .feat-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 36px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative; overflow: hidden;
+        }
+        .feat-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--cyan));
+            opacity: 0; transition: opacity 0.4s;
+        }
+        .feat-card:hover { transform: translateY(-8px); border-color: rgba(168,85,247,0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(168,85,247,0.1); }
+        .feat-card:hover::before { opacity: 1; }
+        .feat-icon {
+            width: 52px; height: 52px; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; margin-bottom: 24px; position: relative;
+        }
+        .feat-icon::after {
+            content: ''; position: absolute; inset: 0; border-radius: 16px;
+            background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.1) 100%);
+        }
+        .feat-icon.purple { background: linear-gradient(135deg, rgba(168,85,247,0.2) 0%, rgba(124,58,237,0.2) 100%); color: var(--accent-light); box-shadow: 0 0 20px rgba(168,85,247,0.2); }
+        .feat-icon.cyan { background: linear-gradient(135deg, rgba(6,182,212,0.2) 0%, rgba(8,145,178,0.2) 100%); color: var(--cyan); box-shadow: 0 0 20px rgba(6,182,212,0.2); }
+        .feat-icon.pink { background: linear-gradient(135deg, rgba(236,72,153,0.2) 0%, rgba(219,39,119,0.2) 100%); color: var(--pink); box-shadow: 0 0 20px rgba(236,72,153,0.2); }
+        .feat-icon.green { background: linear-gradient(135deg, rgba(16,185,129,0.2) 0%, rgba(5,150,105,0.2) 100%); color: var(--green); box-shadow: 0 0 20px rgba(16,185,129,0.2); }
+        .feat-icon.orange { background: linear-gradient(135deg, rgba(245,158,11,0.2) 0%, rgba(217,119,6,0.2) 100%); color: var(--orange); box-shadow: 0 0 20px rgba(245,158,11,0.2); }
+        .feat-icon.blue { background: linear-gradient(135deg, rgba(59,130,246,0.2) 0%, rgba(37,99,235,0.2) 100%); color: #60a5fa; box-shadow: 0 0 20px rgba(59,130,246,0.2); }
+        .feat-card h3 { font-size: 1.2rem; margin-bottom: 12px; }
+        .feat-card p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7; }
+
+        /* ===== HOW IT WORKS ===== */
+        .how { background: var(--bg); }
+        .how-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+        .how-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 36px 28px; text-align: center;
+            transition: all 0.4s; position: relative; overflow: hidden;
+        }
+        .how-card:hover { transform: translateY(-8px); border-color: rgba(168,85,247,0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+        .how-num {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--cyan) 100%);
+            color: white; display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; font-weight: 800; margin: 0 auto 24px;
+            box-shadow: 0 0 30px var(--accent-glow); position: relative;
+        }
+        .how-num::after {
+            content: ''; position: absolute; inset: -4px; border-radius: 50%;
+            border: 2px solid rgba(168,85,247,0.3); animation: ring 3s ease-in-out infinite;
+        }
+        @keyframes ring { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.15);opacity:0.5} }
+        .how-card h3 { font-size: 1.15rem; margin-bottom: 12px; }
+        .how-card p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7; }
+
+        /* ===== ARTICLES ===== */
+        .articles { background: var(--bg-elevated); position: relative; }
+        .articles::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--cyan), var(--accent), transparent);
+            opacity: 0.3;
+        }
+        .art-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+        .art-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); overflow: hidden;
+            transition: all 0.4s;
+        }
+        .art-card:hover { transform: translateY(-8px); border-color: rgba(168,85,247,0.3); box-shadow: 0 24px 64px rgba(0,0,0,0.5); }
+        .art-card .img-wrap { position: relative; overflow: hidden; }
+        .art-card img { width: 100%; height: 220px; object-fit: cover; transition: transform 0.6s; }
+        .art-card:hover img { transform: scale(1.08); }
+        .art-card .img-wrap::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(to top, var(--bg-card) 0%, transparent 50%);
+        }
+        .art-card .content { padding: 28px; position: relative; z-index: 1; margin-top: -40px; }
+        .art-tag {
+            display: inline-block; padding: 5px 14px; border-radius: 8px;
+            font-size: 0.72rem; font-weight: 700; margin-bottom: 14px;
+        }
+        .art-card h3 { font-size: 1.15rem; margin-bottom: 12px; line-height: 1.4; }
+        .art-card p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7; margin-bottom: 18px; }
+        .art-meta { display: flex; gap: 20px; font-size: 0.8rem; color: var(--text-tertiary); }
+        .art-meta span { display: flex; align-items: center; gap: 6px; }
+
+        /* ===== MEAL PLANS ===== */
+        .meals { background: var(--bg); }
+        .meal-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 48px; }
+        .meal-tab {
+            padding: 12px 24px; background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; color: var(--text-secondary); cursor: pointer;
+            font-weight: 600; font-size: 0.88rem; transition: all 0.3s;
+        }
+        .meal-tab.active {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            color: white; border-color: transparent;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+        .meal-tab:hover:not(.active) { border-color: var(--accent); color: var(--text); }
+        .meal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .meal-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius); overflow: hidden;
+            transition: all 0.4s;
+        }
+        .meal-card:hover { transform: translateY(-8px); border-color: rgba(168,85,247,0.3); box-shadow: 0 24px 64px rgba(0,0,0,0.5); }
+        .meal-card .img-wrap { position: relative; overflow: hidden; }
+        .meal-card img { width: 100%; height: 200px; object-fit: cover; transition: transform 0.6s; }
+        .meal-card:hover img { transform: scale(1.08); }
+        .meal-card .content { padding: 24px; }
+        .meal-cal { display: inline-block; background: linear-gradient(135deg, rgba(168,85,247,0.2) 0%, rgba(6,182,212,0.2) 100%); color: var(--accent-light); padding: 5px 14px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; margin-bottom: 14px; }
+        .meal-card h4 { font-size: 1.05rem; margin-bottom: 10px; }
+        .meal-card p { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.6; }
+        .meal-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+        .meal-tags span { padding: 4px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; font-size: 0.72rem; color: var(--text-secondary); font-weight: 500; }
+
+        /* ===== TESTIMONIALS ===== */
+        .testimonials { background: var(--bg-elevated); position: relative; }
+        .testimonials::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--pink), var(--accent), transparent);
+            opacity: 0.3;
+        }
+        .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .testi-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 36px;
+            transition: all 0.4s; position: relative; overflow: hidden;
+        }
+        .testi-card::before {
+            content: '"'; position: absolute; top: 20px; right: 28px;
+            font-family: 'Space Grotesk', sans-serif; font-size: 6rem;
+            color: var(--accent); opacity: 0.08; line-height: 1;
+        }
+        .testi-card:hover { transform: translateY(-8px); border-color: rgba(168,85,247,0.3); box-shadow: 0 24px 64px rgba(0,0,0,0.5); }
+        .stars { color: var(--orange); font-size: 0.85rem; margin-bottom: 18px; }
+        .testi-card > p { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.8; margin-bottom: 24px; }
+        .testi-author { display: flex; align-items: center; gap: 14px; }
+        .testi-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--accent) 0%, var(--cyan) 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.9rem; box-shadow: 0 0 20px var(--accent-glow); }
+        .testi-author div div:first-child { font-weight: 700; font-size: 0.92rem; }
+        .testi-author div div:last-child { font-size: 0.82rem; color: var(--text-tertiary); }
+
+        /* ===== CTA ===== */
+        .cta {
+            padding: 120px 32px; position: relative; overflow: hidden;
+            background: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg) 100%);
+        }
+        .cta::before, .cta::after {
+            content: ''; position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4;
+        }
+        .cta::before {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            top: -150px; left: 10%;
+        }
+        .cta::after {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, var(--cyan-glow) 0%, transparent 70%);
+            bottom: -100px; right: 10%;
+        }
+        .cta-inner { max-width: 700px; margin: 0 auto; text-align: center; position: relative; z-index: 1; }
+        .cta h2 { font-size: 3.2rem; margin-bottom: 20px; }
+        .cta p { color: var(--text-secondary); font-size: 1.15rem; margin-bottom: 40px; line-height: 1.7; }
+        .cta .btn-primary { font-size: 1.05rem; padding: 18px 36px; }
+        .cta .btn-secondary { background: var(--bg-card); border-color: var(--border); }
+        .cta .btn-secondary:hover { border-color: var(--accent); background: rgba(168,85,247,0.1); }
+
+        /* ===== CONTACT ===== */
+        .contact { background: var(--bg); }
+        .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 56px; }
+        .contact-info h2 { font-size: 2.4rem; margin-bottom: 16px; }
+        .contact-info > p { color: var(--text-secondary); margin-bottom: 40px; line-height: 1.7; }
+        .c-item { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 24px; }
+        .c-icon { width: 48px; height: 48px; min-width: 48px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--accent-light); font-size: 1.1rem; transition: all 0.3s; }
+        .c-item:hover .c-icon { border-color: var(--accent); box-shadow: 0 0 20px rgba(168,85,247,0.2); }
+        .c-item h4 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+        .c-item p { font-size: 0.88rem; color: var(--text-secondary); }
+        .contact-social { display: flex; gap: 12px; margin-top: 40px; }
+        .contact-social a { width: 44px; height: 44px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); text-decoration: none; transition: all 0.3s; font-size: 1rem; }
+        .contact-social a:hover { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: white; border-color: transparent; box-shadow: 0 4px 20px var(--accent-glow); transform: translateY(-2px); }
+
+        .form-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 44px; position: relative; overflow: hidden; }
+        .form-box::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--cyan));
+            opacity: 0.5;
+        }
+        .form-box h3 { font-size: 1.4rem; margin-bottom: 28px; margin-top: 8px; }
+        .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .f-group { margin-bottom: 18px; }
+        .f-group label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
+        .f-group input, .f-group select, .f-group textarea {
+            width: 100%; padding: 14px 18px; background: var(--bg-elevated); border: 1px solid var(--border);
+            border-radius: 12px; font-size: 0.95rem; font-family: 'Inter', sans-serif;
+            outline: none; transition: all 0.3s; color: var(--text);
+        }
+        .f-group input:focus, .f-group select:focus, .f-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(168,85,247,0.15); }
+        .f-group textarea { resize: vertical; min-height: 120px; }
+        .btn-submit { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); color: white; border: none; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; box-shadow: 0 4px 20px var(--accent-glow); }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--accent-glow); }
+        .btn-submit::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.15) 100%); }
+
+        /* ===== FOOTER ===== */
+        footer { background: var(--bg-elevated); border-top: 1px solid var(--border); padding: 72px 32px 32px; position: relative; z-index: 1; }
+        footer::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), var(--cyan), transparent);
+            opacity: 0.3;
+        }
+        .footer-grid { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 56px; margin-bottom: 56px; }
+        .footer-brand p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7; margin: 18px 0; }
+        .footer-social { display: flex; gap: 10px; }
+        .footer-social a { width: 38px; height: 38px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); text-decoration: none; transition: all 0.3s; }
+        .footer-social a:hover { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: white; border-color: transparent; box-shadow: 0 4px 15px var(--accent-glow); }
+        .footer-col h4 { font-size: 0.92rem; font-weight: 700; margin-bottom: 22px; color: var(--text); }
+        .footer-col ul { list-style: none; }
+        .footer-col li { margin-bottom: 12px; }
+        .footer-col a { color: var(--text-secondary); text-decoration: none; font-size: 0.86rem; transition: all 0.3s; }
+        .footer-col a:hover { color: var(--accent-light); }
+        .footer-bottom { max-width: 1280px; margin: 0 auto; padding-top: 28px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .footer-bottom p { font-size: 0.8rem; color: var(--text-tertiary); }
+        .footer-bottom a { color: var(--text-tertiary); text-decoration: none; font-size: 0.8rem; margin-left: 24px; transition: color 0.3s; }
+        .footer-bottom a:hover { color: var(--accent-light); }
+
+        /* ===== ANIMATIONS ===== */
+        .fade-up { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .hero h1 { font-size: 3.2rem; }
+            .feat-grid, .how-grid, .art-grid, .testi-grid, .meal-grid { grid-template-columns: repeat(2, 1fr); }
+            .contact-grid { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .hero-float { height: auto; }
+            .fc-main { position: relative; width: 100%; left: auto; top: auto; transform: none; margin-bottom: 20px; }
+            .fc-left, .fc-right, .fc-bottom { position: relative; width: 100%; left: auto; right: auto; top: auto; bottom: auto; transform: none; margin-bottom: 16px; }
+        }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .nav-cta { display: none; }
+            .mobile-btn { display: block; }
+            .hero { padding-top: 100px; }
+            .hero h1 { font-size: 2.4rem; }
+            .hero-btns { flex-direction: column; }
+            .feat-grid, .how-grid, .art-grid, .testi-grid, .meal-grid { grid-template-columns: 1fr; }
+            .section-header h2 { font-size: 2.2rem; }
+            .f-row { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+            .trust-logos { gap: 28px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient"></div>
+
+    <nav>
+        <div class="nav-inner">
+            <a href="#" class="logo">
+                <div class="logo-icon"><i class="fas fa-leaf"></i></div>
+                NutriVantage
+            </a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how">How It Works</a></li>
+                <li><a href="#articles">Articles</a></li>
+                <li><a href="#meals">Meal Plans</a></li>
+                <li><a href="#testimonials">Reviews</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <a href="#cta" class="nav-cta">Get Started Free</a>
+            <button class="mobile-btn"><i class="fas fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            Trusted by 50,000+ health enthusiasts worldwide
+        </div>
+        <h1>One Platform.<br>Every Health Goal.</h1>
+        <p>NutriVantage brings together personalized meal plans, nutrition tracking, expert articles, and health analytics in one intelligent platform.</p>
+        <div class="hero-btns">
+            <a href="#cta" class="btn-primary"><i class="fas fa-rocket"></i> Start Free Trial</a>
+            <a href="#features" class="btn-secondary"><i class="fas fa-play-circle"></i> Watch Demo</a>
+        </div>
+
+        <div class="hero-float">
+            <div class="float-card fc-left fc-small">
+                <h4>Today's Meals</h4>
+                <div class="fc-item">
+                    <div class="fc-avatar">B</div>
+                    <div><div>Avocado Bowl</div><div>350 kcal · 8:00 AM</div></div>
+                </div>
+                <div class="fc-item">
+                    <div class="fc-avatar">L</div>
+                    <div><div>Salmon Quinoa</div><div>420 kcal · 1:00 PM</div></div>
+                </div>
+                <div class="fc-item">
+                    <div class="fc-avatar">D</div>
+                    <div><div>Chicken Salad</div><div>380 kcal · 7:00 PM</div></div>
+                </div>
+            </div>
+
+            <div class="float-card fc-main">
+                <div class="fc-header">
+                    <div class="fc-dot r"></div><div class="fc-dot y"></div><div class="fc-dot g"></div>
+                    <span style="font-size:0.78rem;color:var(--text-tertiary);margin-left:auto;font-weight:500;">NutriVantage Dashboard</span>
+                </div>
+                <div class="fc-body">
+                    <div class="fc-row">
+                        <div class="fc-metric">
+                            <div class="label">Daily Calories</div>
+                            <div class="val">1,850</div>
+                            <div class="change">+12% vs yesterday</div>
+                        </div>
+                        <div class="fc-metric">
+                            <div class="label">Protein</div>
+                            <div class="val">142g</div>
+                            <div class="change">Goal: 140g</div>
+                        </div>
+                        <div class="fc-metric">
+                            <div class="label">Water</div>
+                            <div class="val">2.4L</div>
+                            <div class="change" style="color:var(--cyan)">On track</div>
+                        </div>
+                        <div class="fc-metric">
+                            <div class="label">Weight</div>
+                            <div class="val">72.5</div>
+                            <div class="change" style="color:var(--green)">-1.2 kg</div>
+                        </div>
+                    </div>
+                    <div class="fc-chart"></div>
+                </div>
+            </div>
+
+            <div class="float-card fc-right fc-small">
+                <h4>Health Score</h4>
+                <div style="text-align:center;padding:20px 0;">
+                    <div style="font-size:3.2rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">87</div>
+                    <div style="font-size:0.82rem;color:var(--text-tertiary);margin-top:4px;">out of 100</div>
+                </div>
+                <div style="display:flex;gap:8px;justify-content:center;">
+                    <span class="fc-tag tag-green">+5%</span>
+                    <span class="fc-tag tag-purple">Top 10%</span>
+                </div>
+            </div>
+
+            <div class="float-card fc-bottom fc-small">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <div style="font-size:0.78rem;color:var(--text-tertiary);font-weight:600;text-transform:uppercase;letter-spacing:0.8px;">Weekly Progress</div>
+                        <div style="font-size:1.4rem;font-weight:800;margin-top:6px;">5/7 Days</div>
+                    </div>
+                    <div style="display:flex;gap:5px;align-items:flex-end;">
+                        <div style="width:10px;height:36px;background:var(--green);border-radius:5px;box-shadow:0 0 12px rgba(16,185,129,0.4);"></div>
+                        <div style="width:10px;height:30px;background:var(--green);border-radius:5px;"></div>
+                        <div style="width:10px;height:38px;background:var(--green);border-radius:5px;box-shadow:0 0 12px rgba(16,185,129,0.4);"></div>
+                        <div style="width:10px;height:26px;background:var(--orange);border-radius:5px;"></div>
+                        <div style="width:10px;height:36px;background:var(--green);border-radius:5px;"></div>
+                        <div style="width:10px;height:22px;background:var(--border);border-radius:5px;"></div>
+                        <div style="width:10px;height:36px;background:var(--green);border-radius:5px;box-shadow:0 0 12px rgba(16,185,129,0.4);"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="trust">
+        <p>Trusted by leading health organizations</p>
+        <div class="trust-logos">
+            <span><i class="fas fa-hospital"></i> Mayo Clinic</span>
+            <span><i class="fas fa-heartbeat"></i> WHO</span>
+            <span><i class="fas fa-apple-alt"></i> NutriCo</span>
+            <span><i class="fas fa-dumbbell"></i> FitPro</span>
+            <span><i class="fas fa-seedling"></i> GreenLife</span>
+        </div>
+    </div>
+
+    <section class="features" id="features">
+        <div class="section-inner">
+            <div class="section-header fade-up">
+                <div class="section-label"><i class="fas fa-sparkles" style="font-size:0.7rem;"></i> Features</div>
+                <h2>Everything you need to reach your health goals</h2>
+                <p>From personalized meal planning to real-time nutrition tracking, NutriVantage gives you the tools to transform your health.</p>
+            </div>
+            <div class="feat-grid">
+                <div class="feat-card fade-up">
+                    <div class="feat-icon purple"><i class="fas fa-utensils"></i></div>
+                    <h3>Smart Meal Plans</h3>
+                    <p>AI-powered meal plans tailored to your dietary preferences, allergies, and health goals. Automatically adjusts based on your progress.</p>
+                </div>
+                <div class="feat-card fade-up">
+                    <div class="feat-icon cyan"><i class="fas fa-chart-line"></i></div>
+                    <h3>Nutrition Analytics</h3>
+                    <p>Real-time dashboards tracking calories, macros, micronutrients, and hydration. Visualize your progress with beautiful charts.</p>
+                </div>
+                <div class="feat-card fade-up">
+                    <div class="feat-icon pink"><i class="fas fa-book-open"></i></div>
+                    <h3>Expert Articles</h3>
+                    <p>Evidence-based nutrition articles written by Dr. Rehan Raza, MD. Stay informed with the latest medical research.</p>
+                </div>
+                <div class="feat-card fade-up">
+                    <div class="feat-icon green"><i class="fas fa-calculator"></i></div>
+                    <h3>BMI & TDEE Calculator</h3>
+                    <p>Accurate body composition and metabolic rate calculations. Get personalized calorie and macro recommendations instantly.</p>
+                </div>
+                <div class="feat-card fade-up">
+                    <div class="feat-icon orange"><i class="fas fa-users"></i></div>
+                    <h3>Community Support</h3>
+                    <p>Join 50,000+ health enthusiasts. Share recipes, get advice, and celebrate milestones together.</p>
+                </div>
+                <div class="feat-card fade-up">
+                    <div class="feat-icon blue"><i class="fas fa-mobile-alt"></i></div>
+                    <h3>Mobile App</h3>
+                    <p>Track meals, scan barcodes, and log workouts on the go. Syncs seamlessly with Apple Health and Google Fit.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="how" id="how">
+        <div class="section-inner">
+            <div class="section-header fade-up">
+                <div class="section-label"><i class="fas fa-bolt" style="font-size:0.7rem;"></i> How It Works</div>
+                <h2>Your health journey in four simple steps</h2>
+                <p>Getting started with NutriVantage takes less than 5 minutes. Here is how it works.</p>
+            </div>
+            <div class="how-grid">
+                <div class="how-card fade-up">
+                    <div class="how-num">1</div>
+                    <h3>Create Your Profile</h3>
+                    <p>Tell us about your goals, dietary preferences, allergies, and current health metrics.</p>
+                </div>
+                <div class="how-card fade-up">
+                    <div class="how-num">2</div>
+                    <h3>Get Your Plan</h3>
+                    <p>Our AI generates a personalized meal plan and nutrition strategy tailored just for you.</p>
+                </div>
+                <div class="how-card fade-up">
+                    <div class="how-num">3</div>
+                    <h3>Track Progress</h3>
+                    <p>Log meals, track workouts, and monitor your health metrics with our intuitive dashboard.</p>
+                </div>
+                <div class="how-card fade-up">
+                    <div class="how-num">4</div>
+                    <h3>Optimize & Improve</h3>
+                    <p>Get weekly insights and plan adjustments based on your real-world results and feedback.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="articles" id="articles">
+        <div class="section-inner">
+            <div class="section-header fade-up">
+                <div class="section-label"><i class="fas fa-flask" style="font-size:0.7rem;"></i> Latest Research</div>
+                <h2>Featured Articles</h2>
+                <p>Peer-reviewed insights and clinical findings from the world of medical nutrition.</p>
+            </div>
+            <div class="art-grid">
+                <div class="art-card fade-up">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80" alt="Mediterranean diet">
+                    </div>
+                    <div class="content">
+                        <span class="art-tag" style="background:rgba(16,185,129,0.15);color:var(--green);">Healthy Eating</span>
+                        <h3>The Complete Mediterranean Diet Guide: Science, Benefits, and Meal Plans</h3>
+                        <p>Discover why the Mediterranean diet consistently ranks as the world's healthiest eating pattern.</p>
+                        <div class="art-meta">
+                            <span><i class="far fa-calendar"></i> May 28, 2026</span>
+                            <span><i class="far fa-clock"></i> 12 min read</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="art-card fade-up">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600&q=80" alt="Protein foods">
+                    </div>
+                    <div class="content">
+                        <span class="art-tag" style="background:rgba(245,158,11,0.15);color:var(--orange);">Fitness</span>
+                        <h3>Complete Protein Guide: How Much Do You Actually Need?</h3>
+                        <p>Breaking down protein requirements by activity level, age, and body composition goals.</p>
+                        <div class="art-meta">
+                            <span><i class="far fa-calendar"></i> May 25, 2026</span>
+                            <span><i class="far fa-clock"></i> 8 min read</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="art-card fade-up">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&q=80" alt="Salad bowl">
+                    </div>
+                    <div class="content">
+                        <span class="art-tag" style="background:rgba(6,182,212,0.15);color:var(--cyan);">Wellness</span>
+                        <h3>Anti-Inflammatory Foods That Actually Work</h3>
+                        <p>Chronic inflammation is linked to numerous diseases. These foods can help reduce it naturally.</p>
+                        <div class="art-meta">
+                            <span><i class="far fa-calendar"></i> May 22, 2026</span>
+                            <span><i class="far fa-clock"></i> 6 min read</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="meals" id="meals">
+        <div class="section-inner">
+            <div class="section-header fade-up">
+                <div class="section-label"><i class="fas fa-utensils" style="font-size:0.7rem;"></i> Meal Planning</div>
+                <h2>Curated Meal Plans</h2>
+                <p>Expert-designed meal plans for every goal and dietary preference.</p>
+            </div>
+            <div class="meal-tabs fade-up">
+                <button class="meal-tab active" onclick="switchTab(this,'wl')">Weight Loss</button>
+                <button class="meal-tab" onclick="switchTab(this,'mg')">Muscle Gain</button>
+                <button class="meal-tab" onclick="switchTab(this,'kt')">Keto</button>
+                <button class="meal-tab" onclick="switchTab(this,'vn')">Vegan</button>
+                <button class="meal-tab" onclick="switchTab(this,'md')">Mediterranean</button>
+            </div>
+            <div class="meal-grid" id="mealGrid">
+                <div class="meal-card fade-up">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=80" alt="Avocado bowl">
+                    </div>
+                    <div class="content">
+                        <span class="meal-cal">350 kcal</span>
+                        <h4>Avocado & Egg Breakfast Bowl</h4>
+                        <p>Poached eggs on smashed avocado with cherry tomatoes and microgreens.</p>
+                        <div class="meal-tags">
+                            <span>High Protein</span><span>Low Carb</span><span>Gluten Free</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="meal-card fade-up">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=500&q=80" alt="Salmon">
+                    </div>
+                    <div class="content">
+                        <span class="meal-cal">420 kcal</span>
+                        <h4>Grilled Salmon with Quinoa</h4>
+                        <p>Wild-caught salmon fillet with lemon herb quinoa and roasted asparagus.</p>
+                        <div class="meal-tags">
+                            <span>Omega-3 Rich</span><span>High Fiber</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="meal-card fade-up">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&q=80" alt="Salad">
+                    </div>
+                    <div class="content">
+                        <span class="meal-cal">280 kcal</span>
+                        <h4>Mediterranean Chickpea Salad</h4>
+                        <p>Chickpeas, cucumber, feta, olives, and lemon-tahini dressing on mixed greens.</p>
+                        <div class="meal-tags">
+                            <span>Vegetarian</span><span>High Fiber</span><span>Mediterranean</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="meal-card fade-up">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=500&q=80" alt="Chicken">
+                    </div>
+                    <div class="content">
+                        <span class="meal-cal">380 kcal</span>
+                        <h4>Herb-Crusted Chicken Breast</h4>
+                        <p>Lean chicken with rosemary and thyme, served with sweet potato mash and green beans.</p>
+                        <div class="meal-tags">
+                            <span>High Protein</span><span>Low Fat</span><span>Gluten Free</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="meal-card fade-up">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&q=80" alt="Buddha bowl">
+                    </div>
+                    <div class="content">
+                        <span class="meal-cal">320 kcal</span>
+                        <h4>Roasted Vegetable Buddha Bowl</h4>
+                        <p>Roasted sweet potato, broccoli, bell peppers, and tahini drizzle over brown rice.</p>
+                        <div class="meal-tags">
+                            <span>Vegan</span><span>High Fiber</span><span>Antioxidant Rich</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="meal-card fade-up">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&q=80" alt="Yogurt">
+                    </div>
+                    <div class="content">
+                        <span class="meal-cal">180 kcal</span>
+                        <h4>Greek Yogurt Berry Parfait</h4>
+                        <p>Protein-rich Greek yogurt layered with mixed berries, chia seeds, and honey.</p>
+                        <div class="meal-tags">
+                            <span>High Protein</span><span>Probiotic</span><span>Low Sugar</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="testimonials" id="testimonials">
+        <div class="section-inner">
+            <div class="section-header fade-up">
+                <div class="section-label"><i class="fas fa-heart" style="font-size:0.7rem;"></i> Success Stories</div>
+                <h2>Loved by health enthusiasts worldwide</h2>
+                <p>Join thousands who have transformed their health with NutriVantage.</p>
+            </div>
+            <div class="testi-grid">
+                <div class="testi-card fade-up">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p>"The meal plans completely transformed my approach to eating. I lost 30 pounds in 4 months without feeling deprived. The dashboard makes tracking effortless."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar">MJ</div>
+                        <div><div>Michael Johnson</div><div>Lost 30 lbs in 4 months</div></div>
+                    </div>
+                </div>
+                <div class="testi-card fade-up">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p>"As a professional athlete, I needed precise nutrition guidance. NutriVantage helped me optimize my performance and recovery with data-driven insights."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar">SR</div>
+                        <div><div>Sarah Rodriguez</div><div>Marathon Runner</div></div>
+                    </div>
+                </div>
+                <div class="testi-card fade-up">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+                    <p>"After following the gut health protocol, my chronic digestion issues resolved within weeks. The articles are backed by real medical research."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar">DL</div>
+                        <div><div>David Lee</div><div>Digestion Improved</div></div>
+                    </div>
+                </div>
+                <div class="testi-card fade-up">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p>"Finally, a nutrition platform that explains the science! The intermittent fasting guide helped me understand hormonal mechanisms. I feel more energized than ever."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar">AK</div>
+                        <div><div>Amanda Kim</div><div>Intermittent Fasting Success</div></div>
+                    </div>
+                </div>
+                <div class="testi-card fade-up">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p>"The family meal plans are a game-changer. My kids actually enjoy the healthy recipes, and I no longer have to cook separate meals. Absolutely love it!"</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar">JW</div>
+                        <div><div>Jennifer Williams</div><div>Mother of 3</div></div>
+                    </div>
+                </div>
+                <div class="testi-card fade-up">
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p>"After switching to the plant-based meal plan, my cholesterol dropped 40 points in 3 months. The recipes are creative and backed by real research."</p>
+                    <div class="testi-author">
+                        <div class="testi-avatar">TC</div>
+                        <div><div>Thomas Chen</div><div>Plant-Based Convert</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta" id="cta">
+        <div class="cta-inner fade-up">
+            <div class="section-label" style="background:linear-gradient(135deg,rgba(168,85,247,0.2) 0%,rgba(6,182,212,0.2) 100%);color:var(--accent-light);border-color:rgba(168,85,247,0.3);margin-bottom:20px;">
+                <i class="fas fa-rocket" style="font-size:0.7rem;"></i> Get Started Today
+            </div>
+            <h2>Ready to transform your health?</h2>
+            <p>Join 50,000+ health enthusiasts using NutriVantage to achieve their goals. Start your free trial today — no credit card required.</p>
+            <div class="hero-btns" style="justify-content:center;">
+                <a href="#" class="btn-primary" style="font-size:1.05rem;padding:18px 36px;"><i class="fas fa-rocket"></i> Start Free Trial</a>
+                <a href="#" class="btn-secondary" style="background:var(--bg-card);border-color:var(--border);"><i class="fas fa-comments"></i> Talk to an Expert</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact" id="contact">
+        <div class="section-inner">
+            <div class="section-header fade-up">
+                <div class="section-label"><i class="fas fa-envelope" style="font-size:0.7rem;"></i> Get In Touch</div>
+                <h2>Contact Us</h2>
+                <p>Have questions about nutrition or want to collaborate? We would love to hear from you.</p>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-info fade-up">
+                    <h2>Let's Connect</h2>
+                    <p>Whether you are looking for personalized nutrition advice, want to contribute articles, or have partnership inquiries, our team is here to help.</p>
+                    <div class="c-item">
+                        <div class="c-icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <div><h4>Visit Our Office</h4><p>123 Wellness Boulevard, Suite 400<br>San Francisco, CA 94102</p></div>
+                    </div>
+                    <div class="c-item">
+                        <div class="c-icon"><i class="fas fa-envelope"></i></div>
+                        <div><h4>Email Us</h4><p>hello@nutrivantage.com<br>support@nutrivantage.com</p></div>
+                    </div>
+                    <div class="c-item">
+                        <div class="c-icon"><i class="fas fa-phone"></i></div>
+                        <div><h4>Call Us</h4><p>+1 (555) 123-4567<br>Mon-Fri, 9am - 6pm PST</p></div>
+                    </div>
+                    <div class="contact-social">
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                        <a href="#"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                </div>
+                <div class="form-box fade-up">
+                    <h3>Send a Message</h3>
+                    <form onsubmit="return handleContact(event)">
+                        <div class="f-row">
+                            <div class="f-group"><label>First Name</label><input type="text" placeholder="John" required></div>
+                            <div class="f-group"><label>Last Name</label><input type="text" placeholder="Doe" required></div>
+                        </div>
+                        <div class="f-group"><label>Email Address</label><input type="email" placeholder="john@example.com" required></div>
+                        <div class="f-group">
+                            <label>Subject</label>
+                            <select required>
+                                <option value="">Select a topic</option>
+                                <option value="general">General Inquiry</option>
+                                <option value="nutrition">Nutrition Advice</option>
+                                <option value="meal-plan">Meal Plan Question</option>
+                                <option value="partnership">Partnership</option>
+                                <option value="contribute">Contribute Content</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="f-group"><label>Message</label><textarea placeholder="Tell us how we can help you..." required></textarea></div>
+                        <button type="submit" class="btn-submit"><i class="fas fa-paper-plane"></i> Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="#" class="logo" style="font-size:1.3rem;color:var(--text);">
+                    <div class="logo-icon"><i class="fas fa-leaf"></i></div>
+                    NutriVantage
+                </a>
+                <p>Empowering you with science-backed nutrition knowledge, personalized meal plans, and expert medical guidance for a healthier, happier life.</p>
+                <div class="footer-social">
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#meals">Meal Plans</a></li>
+                    <li><a href="#articles">Articles</a></li>
+                    <li><a href="#">Mobile App</a></li>
+                    <li><a href="#">Pricing</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">Community</a></li>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Nutrition Guide</a></li>
+                    <li><a href="#">API Docs</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>2026 NutriVantage. All rights reserved. Medical content reviewed by Dr. Rehan Raza, MD.</p>
+            <div>
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">Cookies</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const obs = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+        const meals = {
+            wl: [
+                {img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=80',cal:'350 kcal',title:'Avocado & Egg Breakfast Bowl',desc:'Poached eggs on smashed avocado with cherry tomatoes and microgreens.',tags:['High Protein','Low Carb','Gluten Free']},
+                {img:'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=500&q=80',cal:'420 kcal',title:'Grilled Salmon with Quinoa',desc:'Wild-caught salmon fillet with lemon herb quinoa and roasted asparagus.',tags:['Omega-3 Rich','High Fiber']},
+                {img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&q=80',cal:'280 kcal',title:'Mediterranean Chickpea Salad',desc:'Chickpeas, cucumber, feta, olives, and lemon-tahini dressing on mixed greens.',tags:['Vegetarian','High Fiber','Mediterranean']},
+                {img:'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=500&q=80',cal:'380 kcal',title:'Herb-Crusted Chicken Breast',desc:'Lean chicken with rosemary and thyme, served with sweet potato mash and green beans.',tags:['High Protein','Low Fat','Gluten Free']},
+                {img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&q=80',cal:'320 kcal',title:'Roasted Vegetable Buddha Bowl',desc:'Roasted sweet potato, broccoli, bell peppers, and tahini drizzle over brown rice.',tags:['Vegan','High Fiber','Antioxidant Rich']},
+                {img:'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&q=80',cal:'180 kcal',title:'Greek Yogurt Berry Parfait',desc:'Protein-rich Greek yogurt layered with mixed berries, chia seeds, and honey.',tags:['High Protein','Probiotic','Low Sugar']}
+            ],
+            mg: [
+                {img:'https://images.unsplash.com/photo-1544025162-d76694265947?w=500&q=80',cal:'650 kcal',title:'Steak & Sweet Potato Power Bowl',desc:'Grilled sirloin steak with roasted sweet potato, spinach, and avocado.',tags:['High Protein','High Calorie','Muscle Building']},
+                {img:'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=500&q=80',cal:'580 kcal',title:'Tuna Pasta Protein Bowl',desc:'Whole wheat pasta with tuna, olive oil, cherry tomatoes, and parmesan.',tags:['High Protein','Complex Carbs','Omega-3']},
+                {img:'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=500&q=80',cal:'720 kcal',title:'Protein-Packed Breakfast Burrito',desc:'Scrambled eggs, black beans, cheese, avocado, and salsa in whole wheat tortilla.',tags:['High Protein','High Calorie','Balanced']},
+                {img:'https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=500&q=80',cal:'520 kcal',title:'Quinoa & Black Bean Power Salad',desc:'Quinoa, black beans, corn, avocado, and lime-cilantro dressing.',tags:['Plant Protein','High Fiber','Complete Protein']},
+                {img:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80',cal:'680 kcal',title:'Turkey Burger with Sweet Potato Fries',desc:'Lean turkey patty on whole grain bun with baked sweet potato fries.',tags:['High Protein','Lean Meat','Complex Carbs']},
+                {img:'https://images.unsplash.com/photo-1577805947697-89e18249d767?w=500&q=80',cal:'450 kcal',title:'Chocolate Peanut Butter Protein Shake',desc:'Whey protein, banana, peanut butter, oats, and almond milk smoothie.',tags:['High Protein','Post-Workout','Quick Meal']}
+            ],
+            kt: [
+                {img:'https://images.unsplash.com/photo-1528607929212-2636ec44253e?w=500&q=80',cal:'480 kcal',title:'Bacon & Avocado Breakfast',desc:'Crispy bacon with avocado slices, scrambled eggs, and bulletproof coffee.',tags:['High Fat','Low Carb','Keto Classic']},
+                {img:'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=500&q=80',cal:'520 kcal',title:'Salmon with Creamy Spinach',desc:'Pan-seared salmon with garlic butter spinach and cauliflower mash.',tags:['High Fat','Omega-3','Keto Friendly']},
+                {img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&q=80',cal:'420 kcal',title:'Keto Cauliflower Mac & Cheese',desc:'Cauliflower florets in rich cheddar cheese sauce with crispy bacon bits.',tags:['Low Carb','High Fat','Comfort Food']},
+                {img:'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=500&q=80',cal:'550 kcal',title:'Chicken Alfredo Zoodles',desc:'Zucchini noodles with creamy parmesan Alfredo sauce and grilled chicken.',tags:['Low Carb','High Protein','Gluten Free']},
+                {img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=80',cal:'380 kcal',title:'Spicy Beef Lettuce Wraps',desc:'Seasoned ground beef with sriracha mayo in crisp lettuce cups.',tags:['Low Carb','High Protein','Spicy']},
+                {img:'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&q=80',cal:'280 kcal',title:'Keto Chocolate Mousse',desc:'Rich dark chocolate mousse made with heavy cream and stevia sweetener.',tags:['Low Carb','High Fat','Dessert']}
+            ],
+            vn: [
+                {img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&q=80',cal:'380 kcal',title:'Tofu Scramble Breakfast',desc:'Scrambled tofu with turmeric, spinach, mushrooms, and whole grain toast.',tags:['High Protein','Plant-Based','Gluten Free Option']},
+                {img:'https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=500&q=80',cal:'420 kcal',title:'Lentil & Vegetable Curry',desc:'Red lentil curry with coconut milk, spinach, and brown rice.',tags:['High Protein','High Fiber','Anti-Inflammatory']},
+                {img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&q=80',cal:'350 kcal',title:'Roasted Vegetable Quinoa Bowl',desc:'Roasted seasonal vegetables with quinoa, tahini dressing, and hemp seeds.',tags:['Complete Protein','High Fiber','Nutrient Dense']},
+                {img:'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=500&q=80',cal:'400 kcal',title:'Spicy Black Bean Tacos',desc:'Black bean and corn filling in corn tortillas with avocado and salsa verde.',tags:['High Fiber','Plant Protein','Mexican']},
+                {img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&q=80',cal:'320 kcal',title:'Chickpea & Avocado Salad',desc:'Chickpeas, avocado, cherry tomatoes, cucumber, and lemon dressing.',tags:['High Protein','Healthy Fats','Quick Meal']},
+                {img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=80',cal:'280 kcal',title:'Green Power Smoothie Bowl',desc:'Spinach, banana, almond butter, and plant protein topped with granola.',tags:['High Protein','Antioxidants','Energy Boost']}
+            ],
+            md: [
+                {img:'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&q=80',cal:'360 kcal',title:'Greek Yogurt with Honey & Walnuts',desc:'Thick Greek yogurt drizzled with honey, topped with walnuts and figs.',tags:['Probiotic','Healthy Fats','Traditional']},
+                {img:'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=500&q=80',cal:'450 kcal',title:'Mediterranean Sea Bass',desc:'Grilled sea bass with olive oil, lemon, capers, and roasted vegetables.',tags:['Omega-3','Heart Healthy','Low Calorie']},
+                {img:'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=500&q=80',cal:'320 kcal',title:'Classic Greek Salad',desc:'Tomatoes, cucumbers, red onion, Kalamata olives, and feta with oregano.',tags:['Fresh','Antioxidants','Classic']},
+                {img:'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=500&q=80',cal:'480 kcal',title:'Chicken Souvlaki Bowl',desc:'Grilled chicken skewers with tzatziki, pita, and Greek salad.',tags:['High Protein','Probiotic','Traditional']},
+                {img:'https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=500&q=80',cal:'380 kcal',title:'Eggplant Moussaka',desc:'Layers of roasted eggplant, lentils, and bechamel sauce baked to perfection.',tags:['Vegetarian','Comfort Food','Traditional']},
+                {img:'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&q=80',cal:'240 kcal',title:'Baklava Energy Bites',desc:'Dates, walnuts, cinnamon, and honey rolled into bite-sized energy balls.',tags:['Natural Sweet','Energy Boost','No Bake']}
+            ]
+        };
+
+        function switchTab(btn, cat) {
+            document.querySelectorAll('.meal-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            const grid = document.getElementById('mealGrid');
+            grid.innerHTML = meals[cat].map(m => `
+                <div class="meal-card fade-up visible">
+                    <div class="img-wrap"><img src="${m.img}" alt="${m.title}"></div>
+                    <div class="content">
+                        <span class="meal-cal">${m.cal}</span>
+                        <h4>${m.title}</h4>
+                        <p>${m.desc}</p>
+                        <div class="meal-tags">${m.tags.map(t => `<span>${t}</span>`).join('')}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function handleContact(e) { e.preventDefault(); alert('Message sent! Our team will respond within 24 hours.'); e.target.reset(); return false; }
+    </script>
+</body>
+</html>
